@@ -1,0 +1,39 @@
+services:
+  backrest:
+    image: garethgeorge/backrest:latest
+    container_name: backrest
+    restart: unless-stopped
+    ports:
+      - "9898:9898"
+    volumes:
+      - ./config:/config
+      - ./data:/data
+      - /var/run/docker.sock:/var/run/docker.sock 
+      - /home/azureuser/Caddy/common/backrest/backrest/ssh/id_backrest:/root/.ssh/id_rsa:ro
+      
+      # KEEP YOUR OLD VOLUME: (Restic logic as is)
+      - postgres_volume:/source/postgres_data:rw
+      
+      # ADD NEW VOLUME: (pgBackRest consistent logic)
+      - pgbackrest_repo:/source/pgbackrest_repo:ro 
+
+    networks:
+      - backrest_net
+      - caddy_default
+
+networks:
+  backrest_net:
+    external: true
+  caddy_default:
+    external: true
+
+volumes:
+  # Reference to your existing DB volume
+  postgres_volume:
+    external: true
+    name: db_db
+  
+  # Reference to the new pgBackRest volume
+  pgbackrest_repo:
+    external: true
+    name: db_pgbackrest_repo
